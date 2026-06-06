@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  nfs-server:
+    image: itsthenetwork/nfs-server-alpine:latest
+    container_name: nfs-server
+    privileged: true
+    restart: always
+    environment:
+      - SHARED_DIRECTORY=/data/nfs/share
+      - ALLOWED_HOST=0.0.0.0/0
+      - EXTRA_OPTS=insecure,no_subtree_check,no_root_squash,rw,sync
+      - PUID=1000;
+      - PGID=1000
+    ports:
+      - "2049:2049/tcp"
+      - "2049:2049/udp"
+    volumes:
+      # 左边宿主机目录，右边容器共享目录
+      #- nfs-data的卷挂载到 /data/nfs/share
+      - nfs-data:/data/nfs/share
+    command: >
+      sh -c "chmod -R 777 /data/nfs/share &&
+             chown -R nobody:nogroup /data/nfs/share &&
+             /sbin/runsvdir-start"
+volumes:
+  nfs-data:
